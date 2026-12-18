@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingcha.mall.wallet.mapper.WalletMapper">
+
+    <select id="findByUserId" resultType="com.xingcha.mall.wallet.entity.Wallet">
+        SELECT id, user_id, balance, pay_password_hash, created_at, updated_at
+        FROM wallets
+        WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO wallets (user_id, balance, pay_password_hash)
+        VALUES (#{userId}, #{balance}, #{payPasswordHash})
+    </insert>
+
+    <update id="updatePayPassword">
+        UPDATE wallets
+        SET pay_password_hash = #{payPasswordHash}
+        WHERE user_id = #{userId}
+    </update>
+
+</mapper>

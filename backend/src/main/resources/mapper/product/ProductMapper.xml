@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingcha.mall.product.mapper.ProductMapper">
+
+    <sql id="productConditions">
+        WHERE p.status = 'ON_SALE'
+        <if test="categoryId != null">
+            AND p.category_id IN (
+                SELECT id
+                FROM categories
+                WHERE id = #{categoryId}
+                   OR parent_id = #{categoryId}
+            )
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (
+                p.name LIKE CONCAT('%', #{keyword}, '%')
+                OR p.subtitle LIKE CONCAT('%', #{keyword}, '%')
+                OR p.description LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="minPrice != null">
+            AND p.price &gt;= #{minPrice}
+        </if>
+        <if test="maxPrice != null">
+            AND p.price &lt;= #{maxPrice}
+        </if>
+    </sql>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM products p
+        <include refid="productConditions"/>
+    </select>
+
+    <select id="selectPage" resultType="com.xingcha.mall.product.vo.ProductSummary">
+        SELECT p.id,
+               p.name,
+               p.subtitle,
+               p.price,
+               p.stock,
+               p.cover_image,
+               c.name AS sub_category_name
+        FROM products p
+        LEFT JOIN categories c ON c.id = p.category_id
+        <include refid="productConditions"/>
+        <choose>
+            <when test="sort == 'price_asc'">
+                ORDER BY p.price ASC, p.id DESC
+            </when>
+            <when test="sort == 'price_desc'">
+                ORDER BY p.price DESC, p.id DESC
+            </when>
+            <otherwise>
+                ORDER BY p.created_at DESC, p.id DESC
+            </otherwise>
+        </choose>
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="selectDetail" resultType="com.xingcha.mall.product.vo.ProductDetail">
+        SELECT p.id,
+               p.name,
+               p.subtitle,
+               p.category_id,
+               c.parent_id AS top_category_id,
+               pc.name AS top_category_name,
+               c.name AS sub_category_name,
+               p.price,
+               p.stock,
+               p.cover_image,
+               p.description,
+               p.status
+        FROM products p
+        JOIN categories c ON c.id = p.category_id
+        LEFT JOIN categories pc ON pc.id = c.parent_id
+        WHERE p.id = #{id}
+          AND p.status = 'ON_SALE'
+    </select>
+
+</mapper>
