@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingcha.mall.mail.mapper.EmailLogMapper">
+
+    <insert id="insertIgnore" useGeneratedKeys="true" keyProperty="id">
+        INSERT IGNORE INTO email_logs (
+            event_key, order_no, user_id, to_email, subject, content
+        ) VALUES (
+            #{eventKey}, #{orderNo}, #{userId}, #{toEmail}, #{subject}, #{content}
+        )
+    </insert>
+
+    <select id="findById" resultType="com.xingcha.mall.mail.entity.EmailLog">
+        SELECT id, event_key, order_no, user_id, to_email, subject, content,
+               status, error_message, retry_count, sent_at, created_at
+        FROM email_logs
+        WHERE id = #{id}
+    </select>
+
+    <update id="markSent">
+        UPDATE email_logs
+        SET status = 'SENT',
+            error_message = NULL,
+            sent_at = #{sentAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="markFailed">
+        UPDATE email_logs
+        SET status = 'FAILED',
+            retry_count = retry_count + 1,
+            error_message = #{errorMessage}
+        WHERE id = #{id}
+          AND status != 'SENT'
+    </update>
+
+    <select id="findRetryable" resultType="com.xingcha.mall.mail.entity.EmailLog">
+        SELECT id, event_key, order_no, user_id, to_email, subject, content,
+               status, error_message, retry_count, sent_at, created_at
+        FROM email_logs
+        WHERE status IN ('PENDING', 'FAILED')
+          AND retry_count &lt; 3
+        ORDER BY id ASC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

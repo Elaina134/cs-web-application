@@ -19,4 +19,8 @@ public interface ProductMapper {
     long count(ProductQuery query);
 
     ProductDetail selectDetail(@Param("id") Long id);
+
+    int decreaseStock(@Param("productId") Long productId, @Param("quantity") int quantity);
+
+    int increaseStock(@Param("productId") Long productId, @Param("quantity") int quantity);
 }

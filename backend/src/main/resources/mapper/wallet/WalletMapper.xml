@@ -9,6 +9,13 @@
         WHERE user_id = #{userId}
     </select>
 
+    <select id="findByUserIdForUpdate" resultType="com.xingcha.mall.wallet.entity.Wallet">
+        SELECT id, user_id, balance, pay_password_hash, created_at, updated_at
+        FROM wallets
+        WHERE user_id = #{userId}
+        FOR UPDATE
+    </select>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO wallets (user_id, balance, pay_password_hash)
         VALUES (#{userId}, #{balance}, #{payPasswordHash})
@@ -18,6 +25,13 @@
         UPDATE wallets
         SET pay_password_hash = #{payPasswordHash}
         WHERE user_id = #{userId}
+    </update>
+
+    <update id="deductBalance">
+        UPDATE wallets
+        SET balance = balance - #{amount}
+        WHERE user_id = #{userId}
+          AND balance &gt;= #{amount}
     </update>
 
 </mapper>

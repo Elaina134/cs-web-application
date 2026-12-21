@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingcha.mall.payment.mapper.PaymentRecordMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO payment_records (payment_no, order_no, user_id, amount, method, paid_at)
+        VALUES (#{paymentNo}, #{orderNo}, #{userId}, #{amount}, #{method}, #{paidAt})
+    </insert>
+
+    <select id="findByOrderNo" resultType="com.xingcha.mall.payment.entity.PaymentRecord">
+        SELECT id, payment_no, order_no, user_id, amount, method, paid_at, created_at
+        FROM payment_records
+        WHERE order_no = #{orderNo}
+    </select>
+
+</mapper>

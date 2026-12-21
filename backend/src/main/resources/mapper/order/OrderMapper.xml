@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingcha.mall.order.mapper.OrderMapper">
+
+    <sql id="orderColumns">
+        id, order_no, request_id, user_id, status, total_amount, item_count,
+        recipient_name, recipient_phone, shipping_address, payment_no,
+        tracking_no, shipping_company, paid_at, shipped_at, completed_at,
+        cancelled_at, cancel_reason, created_at, updated_at
+    </sql>
+
+    <sql id="adminConditions">
+        <where>
+            <if test="status != null and status != ''">
+                o.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    o.order_no LIKE CONCAT('%', #{keyword}, '%')
+                    OR u.username LIKE CONCAT('%', #{keyword}, '%')
+                    OR u.email LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (
+            order_no, request_id, user_id, status, total_amount, item_count,
+            recipient_name, recipient_phone, shipping_address
+        ) VALUES (
+            #{orderNo}, #{requestId}, #{userId}, #{status}, #{totalAmount}, #{itemCount},
+            #{recipientName}, #{recipientPhone}, #{shippingAddress}
+        )
+    </insert>
+
+    <insert id="insertItems">
+        INSERT INTO order_items (
+            order_id, product_id, product_name, product_image, category_id,
+            category_name, unit_price, quantity, subtotal
+        ) VALUES
+        <foreach collection="items" item="item" separator=",">
+            (
+                #{item.orderId}, #{item.productId}, #{item.productName}, #{item.productImage},
+                #{item.categoryId}, #{item.categoryName}, #{item.unitPrice}, #{item.quantity}, #{item.subtotal}
+            )
+        </foreach>
+    </insert>
+
+    <select id="findByOrderNo" resultType="com.xingcha.mall.order.entity.Order">
+        SELECT <include refid="orderColumns"/>
+        FROM orders
+        WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="findByRequestId" resultType="com.xingcha.mall.order.entity.Order">
+        SELECT <include refid="orderColumns"/>
+        FROM orders
+        WHERE request_id = #{requestId}
+    </select>
+
+    <select id="findByOrderNoForUpdate" resultType="com.xingcha.mall.order.entity.Order">
+        SELECT <include refid="orderColumns"/>
+        FROM orders
+        WHERE order_no = #{orderNo}
+        FOR UPDATE
+    </select>
+
+    <select id="findByOrderNoAndUserId" resultType="com.xingcha.mall.order.entity.Order">
+        SELECT <include refid="orderColumns"/>
+        FROM orders
+        WHERE order_no = #{orderNo}
+          AND user_id = #{userId}
+    </select>
+
+    <select id="findByOrderNoAndUserIdForUpdate" resultType="com.xingcha.mall.order.entity.Order">
+        SELECT <include refid="orderColumns"/>
+        FROM orders
+        WHERE order_no = #{orderNo}
+          AND user_id = #{userId}
+        FOR UPDATE
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(1)
+        FROM orders
+        WHERE user_id = #{userId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <select id="findPageByUserId" resultType="com.xingcha.mall.order.entity.Order">
+        SELECT <include refid="orderColumns"/>
+        FROM orders
+        WHERE user_id = #{userId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="findItemsByOrderId" resultType="com.xingcha.mall.order.entity.OrderItem">
+        SELECT id, order_id, product_id, product_name, product_image, category_id,
+               category_name, unit_price, quantity, subtotal
+        FROM order_items
+        WHERE order_id = #{orderId}
+        ORDER BY id ASC
+    </select>
+
+    <update id="markPaid">
+        UPDATE orders
+        SET status = 'PAID',
+            payment_no = #{paymentNo},
+            paid_at = #{paidAt}
+        WHERE order_no = #{orderNo}
+          AND status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="markCancelled">
+        UPDATE orders
+        SET status = 'CANCELLED',
+            cancelled_at = #{cancelledAt},
+            cancel_reason = #{cancelReason}
+        WHERE order_no = #{orderNo}
+          AND status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="markShipped">
+        UPDATE orders
+        SET status = 'SHIPPED',
+            shipping_company = #{shippingCompany},
+            tracking_no = #{trackingNo},
+            shipped_at = #{shippedAt}
+        WHERE order_no = #{orderNo}
+          AND status = 'PAID'
+    </update>
+
+    <update id="markCompleted">
+        UPDATE orders
+        SET status = 'COMPLETED',
+            completed_at = #{completedAt}
+        WHERE order_no = #{orderNo}
+          AND status = 'SHIPPED'
+    </update>
+
+    <select id="countForAdmin" resultType="long">
+        SELECT COUNT(1)
+        FROM orders o
+        JOIN users u ON u.id = o.user_id
+        <include refid="adminConditions"/>
+    </select>
+
+    <select id="findPageForAdmin" resultType="com.xingcha.mall.admin.vo.AdminOrderSummary">
+        SELECT o.order_no,
+               o.user_id,
+               u.username AS buyer_username,
+               u.email AS buyer_email,
+               o.status,
+               o.total_amount,
+               o.item_count,
+               o.recipient_name,
+               DATE_FORMAT(o.created_at, '%Y-%m-%d %H:%i:%s') AS created_at
+        FROM orders o
+        JOIN users u ON u.id = o.user_id
+        <include refid="adminConditions"/>
+        ORDER BY o.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+</mapper>

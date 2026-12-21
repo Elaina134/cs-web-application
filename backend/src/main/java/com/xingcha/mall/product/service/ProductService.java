@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 商品查询服务（当前只实现前台展示所需的公开查询）。
+ * 商品查询服务。
  */
 @Service
 public class ProductService {

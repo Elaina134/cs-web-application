@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { authState, loadCurrentUser, logout } from '../stores/auth'
+import { cartState, clearCartCount, loadCartCount } from '../stores/cart'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,13 +25,17 @@ async function handleCommand(command) {
   }
   if (command === 'logout') {
     await logout()
+    clearCartCount()
     ElMessage.success('已退出登录')
     router.push('/')
   }
 }
 
-onMounted(() => {
-  loadCurrentUser()
+onMounted(async () => {
+  await loadCurrentUser()
+  if (authState.user) {
+    await loadCartCount(true)
+  }
 })
 </script>
 
@@ -48,7 +53,11 @@ onMounted(() => {
       >
         <el-menu-item index="/">首页</el-menu-item>
         <el-menu-item index="/products">全部商品</el-menu-item>
-        <el-menu-item v-if="!isAdmin" index="/cart">购物车</el-menu-item>
+        <el-menu-item v-if="!isAdmin" index="/cart">
+          <el-badge :value="cartState.count" :hidden="!cartState.count" :max="99" class="cart-badge">
+            购物车
+          </el-badge>
+        </el-menu-item>
         <el-menu-item v-if="!isAdmin" index="/orders">我的订单</el-menu-item>
         <el-menu-item v-if="!isAdmin" index="/wallet">我的钱包</el-menu-item>
         <el-menu-item index="/profile">个人中心</el-menu-item>
@@ -107,5 +116,10 @@ onMounted(() => {
   background: #fef3c7;
   border-radius: 10px;
   padding: 2px 8px;
+}
+
+.cart-badge {
+  display: inline-flex;
+  align-items: center;
 }
 </style>

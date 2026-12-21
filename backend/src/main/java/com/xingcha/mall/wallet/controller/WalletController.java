@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 钱包余额与流水查询（支付功能后续实现）。
+ * 钱包余额、流水与支付密码接口。
  */
 @RestController
 @RequestMapping("/api/wallet")

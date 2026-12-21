@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingcha.mall.cart.mapper.CartItemMapper">
+
+    <select id="findCartItems" resultType="com.xingcha.mall.cart.vo.CartItemView">
+        SELECT ci.id AS item_id,
+               ci.product_id,
+               p.name,
+               p.subtitle,
+               p.cover_image,
+               c.name AS sub_category_name,
+               p.price,
+               p.stock,
+               p.status,
+               ci.quantity,
+               p.price * ci.quantity AS subtotal
+        FROM cart_items ci
+        JOIN products p ON p.id = ci.product_id
+        LEFT JOIN categories c ON c.id = p.category_id
+        WHERE ci.user_id = #{userId}
+        ORDER BY ci.id DESC
+    </select>
+
+    <select id="findCheckoutItems" resultType="com.xingcha.mall.cart.vo.CartCheckoutItem">
+        SELECT ci.id AS cart_item_id,
+               ci.product_id,
+               p.name AS product_name,
+               p.cover_image AS product_image,
+               p.price AS unit_price,
+               p.stock,
+               p.status,
+               ci.quantity,
+               pc.id AS top_category_id,
+               pc.name AS top_category_name
+        FROM cart_items ci
+        JOIN products p ON p.id = ci.product_id
+        JOIN categories c ON c.id = p.category_id
+        LEFT JOIN categories pc ON pc.id = c.parent_id
+        WHERE ci.user_id = #{userId}
+        ORDER BY ci.id ASC
+    </select>
+
+    <select id="findByIdAndUserId" resultType="com.xingcha.mall.cart.entity.CartItem">
+        SELECT id, user_id, product_id, quantity, created_at, updated_at
+        FROM cart_items
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </select>
+
+    <select id="findByUserAndProduct" resultType="com.xingcha.mall.cart.entity.CartItem">
+        SELECT id, user_id, product_id, quantity, created_at, updated_at
+        FROM cart_items
+        WHERE user_id = #{userId}
+          AND product_id = #{productId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO cart_items (user_id, product_id, quantity)
+        VALUES (#{userId}, #{productId}, #{quantity})
+    </insert>
+
+    <update id="updateQuantity">
+        UPDATE cart_items
+        SET quantity = #{quantity}
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteByIdAndUserId">
+        DELETE FROM cart_items
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </delete>
+
+    <delete id="deleteByIds">
+        DELETE FROM cart_items
+        WHERE user_id = #{userId}
+          AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

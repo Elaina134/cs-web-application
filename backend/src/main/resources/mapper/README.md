@@ -1,6 +1,6 @@
 # MyBatis XML 目录
 
-后续业务模块的 Mapper XML 按模块放在此目录下，例如：
+Mapper XML 按模块放在此目录下，例如：
 
 ```text
 mapper/

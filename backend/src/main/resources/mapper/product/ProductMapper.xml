@@ -79,4 +79,18 @@
           AND p.status = 'ON_SALE'
     </select>
 
+    <update id="decreaseStock">
+        UPDATE products
+        SET stock = stock - #{quantity}
+        WHERE id = #{productId}
+          AND status = 'ON_SALE'
+          AND stock &gt;= #{quantity}
+    </update>
+
+    <update id="increaseStock">
+        UPDATE products
+        SET stock = stock + #{quantity}
+        WHERE id = #{productId}
+    </update>
+
 </mapper>

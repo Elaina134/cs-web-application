@@ -85,8 +85,7 @@ public class WalletService {
     }
 
     /**
-     * 首次设置或修改支付密码：6 位数字，BCrypt 存储。
-     * 已设置时要求校验旧支付密码；忘记重置属于 P1，本次不实现。
+     * 首次设置或修改支付密码：6 位数字，BCrypt 存储；已设置时校验旧支付密码。
      */
     @Transactional(rollbackFor = Exception.class)
     public void setPayPassword(Long userId, PayPasswordRequest request) {

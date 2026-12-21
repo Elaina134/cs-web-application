@@ -1,13 +1,19 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { getProduct } from '../api/products'
+import { addCartItem } from '../api/cart'
+import { authState } from '../stores/auth'
+import { setCartCount } from '../stores/cart'
 import { formatPrice } from '../utils/format'
 
 const route = useRoute()
 const router = useRouter()
 const product = ref(null)
 const loading = ref(false)
+const adding = ref(false)
+const quantity = ref(1)
 const error = ref('')
 
 async function loadProduct() {
@@ -15,11 +21,41 @@ async function loadProduct() {
   error.value = ''
   try {
     product.value = await getProduct(route.params.id)
+    quantity.value = 1
   } catch (err) {
     error.value = err.message || '商品加载失败'
     product.value = null
   } finally {
     loading.value = false
+  }
+}
+
+async function handleAddToCart() {
+  if (!authState.user) {
+    router.push({ name: 'login', query: { redirect: route.fullPath } })
+    return
+  }
+  if (authState.user.role === 'ADMIN') {
+    ElMessage.warning('管理员账号不参与购物')
+    return
+  }
+  if (!product.value || Number(product.value.stock) <= 0) {
+    return
+  }
+
+  adding.value = true
+  try {
+    const cart = await addCartItem({
+      productId: Number(product.value.id),
+      quantity: quantity.value
+    })
+    setCartCount(cart?.totalQuantity)
+    ElMessage.success('已加入购物车')
+    quantity.value = 1
+  } catch (err) {
+    ElMessage.error(err.message || '加入购物车失败')
+  } finally {
+    adding.value = false
   }
 }
 
@@ -76,7 +112,23 @@ onMounted(loadProduct)
           </div>
 
           <div class="detail-actions">
-            <el-button type="primary" size="large" @click="router.push('/products')">继续浏览</el-button>
+            <el-input-number
+              v-model="quantity"
+              :min="1"
+              :max="Number(product.stock)"
+              :disabled="Number(product.stock) <= 0"
+              size="large"
+            />
+            <el-button
+              type="primary"
+              size="large"
+              :loading="adding"
+              :disabled="Number(product.stock) <= 0"
+              @click="handleAddToCart"
+            >
+              {{ Number(product.stock) > 0 ? '加入购物车' : '暂时售罄' }}
+            </el-button>
+            <el-button size="large" @click="router.push('/products')">继续浏览</el-button>
           </div>
         </el-col>
       </el-row>
@@ -175,6 +227,10 @@ h1 {
 }
 
 .detail-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 22px;
 }
 
