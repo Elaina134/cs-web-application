@@ -12,6 +12,7 @@ const activeMenu = computed(() => {
   const path = route.path
   if (path.startsWith('/products')) return '/products'
   if (path.startsWith('/orders')) return '/orders'
+  if (path.startsWith('/favorites')) return '/favorites'
   if (path.startsWith('/admin')) return '/admin'
   return path
 })
@@ -59,6 +60,7 @@ onMounted(async () => {
           </el-badge>
         </el-menu-item>
         <el-menu-item v-if="!isAdmin" index="/orders">我的订单</el-menu-item>
+        <el-menu-item v-if="!isAdmin" index="/favorites">我的收藏</el-menu-item>
         <el-menu-item v-if="!isAdmin" index="/wallet">我的钱包</el-menu-item>
         <el-menu-item index="/profile">个人中心</el-menu-item>
         <el-menu-item v-if="isAdmin" index="/admin">管理后台</el-menu-item>

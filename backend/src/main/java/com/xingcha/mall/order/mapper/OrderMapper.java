@@ -58,10 +58,14 @@ public interface OrderMapper {
                       @Param("completedAt") LocalDateTime completedAt);
 
     long countForAdmin(@Param("status") String status,
-                       @Param("keyword") String keyword);
+                       @Param("keyword") String keyword,
+                       @Param("startTime") LocalDateTime startTime,
+                       @Param("endTime") LocalDateTime endTime);
 
     List<AdminOrderSummary> findPageForAdmin(@Param("status") String status,
                                              @Param("keyword") String keyword,
+                                             @Param("startTime") LocalDateTime startTime,
+                                             @Param("endTime") LocalDateTime endTime,
                                              @Param("offset") int offset,
                                              @Param("limit") int limit);
 }

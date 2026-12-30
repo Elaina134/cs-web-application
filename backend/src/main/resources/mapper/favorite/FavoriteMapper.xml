@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingcha.mall.favorite.mapper.FavoriteMapper">
+
+    <select id="findProductsByUserId" resultType="com.xingcha.mall.product.vo.ProductSummary">
+        SELECT p.id,
+               p.name,
+               p.subtitle,
+               p.price,
+               p.stock,
+               p.cover_image,
+               c.name AS sub_category_name
+        FROM favorites f
+        JOIN products p ON p.id = f.product_id
+        LEFT JOIN categories c ON c.id = p.category_id
+        WHERE f.user_id = #{userId}
+          AND p.status = 'ON_SALE'
+        ORDER BY f.id DESC
+    </select>
+
+    <select id="countByUserAndProduct" resultType="long">
+        SELECT COUNT(1)
+        FROM favorites
+        WHERE user_id = #{userId}
+          AND product_id = #{productId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO favorites (user_id, product_id)
+        VALUES (#{userId}, #{productId})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM favorites
+        WHERE user_id = #{userId}
+          AND product_id = #{productId}
+    </delete>
+
+</mapper>

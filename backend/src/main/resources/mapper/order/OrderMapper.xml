@@ -22,6 +22,12 @@
                     OR u.email LIKE CONCAT('%', #{keyword}, '%')
                 )
             </if>
+            <if test="startTime != null">
+                AND o.created_at &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND o.created_at &lt; #{endTime}
+            </if>
         </where>
     </sql>
 

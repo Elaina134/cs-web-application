@@ -13,6 +13,7 @@ const page = ref(1)
 const size = ref(10)
 const status = ref('')
 const keyword = ref('')
+const dateRange = ref([])
 const loading = ref(false)
 
 async function loadOrders() {
@@ -21,6 +22,8 @@ async function loadOrders() {
     const data = await getAdminOrders({
       status: status.value,
       keyword: keyword.value.trim(),
+      startDate: dateRange.value?.[0] || '',
+      endDate: dateRange.value?.[1] || '',
       page: page.value,
       size: size.value
     })
@@ -71,6 +74,18 @@ onMounted(loadOrders)
             clearable
             style="width: 240px"
             @keyup.enter="search"
+          />
+        </el-form-item>
+        <el-form-item label="下单日期">
+          <el-date-picker
+            v-model="dateRange"
+            type="daterange"
+            value-format="YYYY-MM-DD"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            style="width: 260px"
+            @change="search"
           />
         </el-form-item>
         <el-form-item>

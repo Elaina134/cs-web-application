@@ -71,7 +71,13 @@
                p.stock,
                p.cover_image,
                p.description,
-               p.status
+               p.status,
+               (SELECT COALESCE(ROUND(AVG(r.rating), 1), 0)
+                FROM product_reviews r
+                WHERE r.product_id = p.id) AS average_rating,
+               (SELECT COUNT(1)
+                FROM product_reviews r
+                WHERE r.product_id = p.id) AS review_count
         FROM products p
         JOIN categories c ON c.id = p.category_id
         LEFT JOIN categories pc ON pc.id = c.parent_id

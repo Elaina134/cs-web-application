@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingcha.mall.report.mapper.ReportMapper">
+
+    <sql id="effectiveOrderFilter">
+        WHERE o.status IN ('PAID', 'SHIPPED', 'COMPLETED')
+          AND o.paid_at &gt;= #{startTime}
+          AND o.paid_at &lt; #{endTime}
+    </sql>
+
+    <select id="selectMetrics" resultType="com.xingcha.mall.report.vo.SalesMetricsView">
+        SELECT COALESCE(SUM(o.total_amount), 0) AS sales_amount,
+               COUNT(1) AS order_count,
+               COALESCE(SUM(o.item_count), 0) AS item_quantity,
+               COALESCE(ROUND(SUM(o.total_amount) / NULLIF(COUNT(1), 0), 2), 0.00) AS average_order_value
+        FROM orders o
+        <include refid="effectiveOrderFilter"/>
+    </select>
+
+    <select id="selectDailySales" resultType="com.xingcha.mall.report.vo.DailySalesView">
+        SELECT DATE_FORMAT(o.paid_at, '%Y-%m-%d') AS sale_date,
+               COALESCE(SUM(o.total_amount), 0) AS sales_amount,
+               COUNT(1) AS order_count,
+               COALESCE(SUM(o.item_count), 0) AS item_quantity
+        FROM orders o
+        <include refid="effectiveOrderFilter"/>
+        GROUP BY DATE_FORMAT(o.paid_at, '%Y-%m-%d')
+        ORDER BY sale_date ASC
+    </select>
+
+    <select id="selectCategorySales" resultType="com.xingcha.mall.report.vo.CategorySalesView">
+        SELECT oi.category_id,
+               COALESCE(MAX(oi.category_name), '未分类') AS category_name,
+               COALESCE(SUM(oi.subtotal), 0) AS sales_amount,
+               COALESCE(SUM(oi.quantity), 0) AS item_quantity,
+               COUNT(DISTINCT o.id) AS order_count
+        FROM orders o
+        JOIN order_items oi ON oi.order_id = o.id
+        <include refid="effectiveOrderFilter"/>
+        GROUP BY oi.category_id
+        ORDER BY sales_amount DESC, oi.category_id ASC
+    </select>
+
+    <select id="selectTopProducts" resultType="com.xingcha.mall.report.vo.TopProductView">
+        SELECT oi.product_id,
+               COALESCE(MAX(oi.product_name), '未知商品') AS product_name,
+               MAX(oi.product_image) AS product_image,
+               COALESCE(SUM(oi.subtotal), 0) AS sales_amount,
+               COALESCE(SUM(oi.quantity), 0) AS item_quantity,
+               COUNT(DISTINCT o.id) AS order_count
+        FROM orders o
+        JOIN order_items oi ON oi.order_id = o.id
+        <include refid="effectiveOrderFilter"/>
+        GROUP BY oi.product_id
+        ORDER BY sales_amount DESC, item_quantity DESC, oi.product_id ASC
+        LIMIT 10
+    </select>
+
+</mapper>

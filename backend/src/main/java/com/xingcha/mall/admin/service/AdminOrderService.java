@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -42,18 +43,28 @@ public class AdminOrderService {
         this.mailService = mailService;
     }
 
-    public PageResult<AdminOrderSummary> list(String status, String keyword, int page, int size) {
+    public PageResult<AdminOrderSummary> list(String status, String keyword,
+                                              LocalDate startDate, LocalDate endDate,
+                                              int page, int size) {
         String normalizedStatus = orderService.normalizeStatus(status);
         String normalizedKeyword = StringUtils.hasText(keyword) ? keyword.trim() : null;
+        if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+            throw new BusinessException(400, "开始日期不能晚于结束日期");
+        }
+        LocalDateTime startTime = startDate == null ? null : startDate.atStartOfDay();
+        LocalDateTime endTime = endDate == null ? null : endDate.plusDays(1).atStartOfDay();
         int safePage = Math.max(page, 1);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
-        long total = orderMapper.countForAdmin(normalizedStatus, normalizedKeyword);
+        long total = orderMapper.countForAdmin(
+                normalizedStatus, normalizedKeyword, startTime, endTime);
         if (total == 0) {
             return new PageResult<>(List.of(), 0, safePage, safeSize);
         }
         List<AdminOrderSummary> list = orderMapper.findPageForAdmin(
                 normalizedStatus,
                 normalizedKeyword,
+                startTime,
+                endTime,
                 (safePage - 1) * safeSize,
                 safeSize
         );

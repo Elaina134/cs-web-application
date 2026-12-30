@@ -19,6 +19,8 @@ public class ProductDetail {
     private String coverImage;
     private String description;
     private String status;
+    private BigDecimal averageRating;
+    private Integer reviewCount;
 
     public Long getId() {
         return id;
@@ -114,5 +116,21 @@ public class ProductDetail {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public BigDecimal getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(BigDecimal averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public Integer getReviewCount() {
+        return reviewCount;
+    }
+
+    public void setReviewCount(Integer reviewCount) {
+        this.reviewCount = reviewCount;
     }
 }

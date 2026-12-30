@@ -68,6 +68,12 @@ const routes = [
         name: 'profile',
         component: () => import('../views/ProfileView.vue'),
         meta: { title: '个人中心', requiresAuth: true }
+      },
+      {
+        path: 'favorites',
+        name: 'favorites',
+        component: () => import('../views/FavoritesView.vue'),
+        meta: { title: '我的收藏', requiresAuth: true }
       }
     ]
   },
